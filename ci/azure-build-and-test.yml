@@ -10,17 +10,17 @@ parameters:
     vars:
       PYTHON_SERIES: "3.10"
 
-  - name: linux_310
+  - name: linux_314
     vmImage: ubuntu-latest
     vars:
       PYTHON_SERIES: "3.14"
 
-  - name: macos_310
+  - name: macos_314
     vmImage: macos-latest
     vars:
       PYTHON_SERIES: "3.14"
 
-  - name: windows_310
+  - name: windows_314
     vmImage: windows-latest
     vars:
       PYTHON_SERIES: "3.14"
