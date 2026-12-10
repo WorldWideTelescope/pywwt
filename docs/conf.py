@@ -10,6 +10,7 @@ extensions = [
     "sphinx_automodapi.automodapi",
     "sphinx_automodapi.smart_resolver",
     "numpydoc",
+    "matplotlib.sphinxext.roles",
 ]
 
 templates_path = ["_templates"]
