@@ -79,29 +79,39 @@ steps:
   - bash: |
       set -euo pipefail
 
-      if [[ $AGENT_OS == Windows_NT ]] ; then
-        curl -fsSL https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-Windows-x86_64.exe >miniforge.exe
-        start /wait "" miniforge.exe /InstallationType=JustMe /RegisterPython=0 /S /D=$HOME\Miniforge3
-        condabin=$HOME/Miniforge3/Scripts
+      if [[ $AGENT_OS == Darwin ]] ; then
+        os_tag=MacOSX-x86_64
       else
-        if [[ $AGENT_OS == Darwin ]] ; then
-          os_tag=MacOSX-x86_64
-        else
-          os_tag=Linux-x86_64
-        fi
-
-        CONDA="$(mktemp -d)"
-        curl -fsSL https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-${os_tag}.sh >miniforge.sh
-        bash miniforge.sh -f -b -p "$CONDA"
-        rm -f miniforge.sh
-        condabin=$CONDA/bin
+        os_tag=Linux-x86_64
       fi
 
+      CONDA="$(mktemp -d)"
+      curl -fsSL https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-${os_tag}.sh >miniforge.sh
+      bash miniforge.sh -f -b -p "$CONDA"
+      rm -f miniforge.sh
+
       cat >activate-conda.sh <<EOF
-      eval "\$($condabin/conda shell.bash hook)"
+      eval "\$($CONDA/bin/conda shell.bash hook)"
       conda activate
       EOF
-    displayName: Set up Conda activation
+    condition: and(succeeded(), not(eq(variables['Agent.OS'], 'Windows_NT')))
+    displayName: Set up Conda activation (non-Windows)
+
+  - powershell: |
+      $url = "https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-Windows-x86_64.exe"
+      $target = "$env:TEMP\Miniforge3-Windows-x86_64.exe"
+      $conda = "$env:USERPROFILE\Miniforge3"
+
+      Invoke-WebRequest -Uri $url -OutFile $target
+
+      Start-Process -FilePath $target -ArgumentList "/InstallationType=JustMe", "/RegisterPython=0", "/S", "/D=$conda" -Wait
+
+      Write-Host "##vso[task.prependpath]$conda\condabin"
+      Write-Host "##vso[task.prependpath]$conda\Scripts"
+
+      Set-Content -Path "activate-conda.sh" -Value "conda activate"
+    condition: and(succeeded(), eq(variables['Agent.OS'], 'Windows_NT'))
+    displayName: Set up Conda activation (Windows)
 
   - bash: |
       set -euo pipefail
