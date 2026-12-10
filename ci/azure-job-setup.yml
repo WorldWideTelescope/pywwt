@@ -87,7 +87,7 @@ steps:
         os_tag=Linux-x86_64
       fi
 
-      CONDA="$TMPDIR/conda"
+      CONDA="$(mktemp -d)"
       curl -fsSL https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-${os_tag}.sh >miniforge.sh
       bash miniforge.sh -f -b -p "$CONDA"
       rm -f miniforge.sh
