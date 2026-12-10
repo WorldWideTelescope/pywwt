@@ -130,7 +130,7 @@ jobs:
 
     - task: PublishPipelineArtifact@1
       displayName: Publish failing test images
-      condition: true
+      condition: not(succeeded())
       inputs:
         targetPath: $(Build.ArtifactStagingDirectory)
         artifactName: ${{ format('test_images_{0}', build.name) }}
