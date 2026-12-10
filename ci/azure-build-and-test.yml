@@ -5,30 +5,25 @@ parameters:
   type: object
   default:
 
-  ## - name: linux_38
-  ##   vmImage: ubuntu-24.04
-  ##   vars:
-  ##     PYTHON_SERIES: "3.8"
-
-  - name: linux_39
-    vmImage: ubuntu-24.04
+  - name: linux_310
+    vmImage: ubuntu-latest
     vars:
-      PYTHON_SERIES: "3.9"
+      PYTHON_SERIES: "3.10"
 
   - name: linux_310
-    vmImage: ubuntu-24.04
+    vmImage: ubuntu-latest
     vars:
-      PYTHON_SERIES: "3.10"
+      PYTHON_SERIES: "3.14"
 
   - name: macos_310
-    vmImage: macos-14
+    vmImage: macos-latest
     vars:
-      PYTHON_SERIES: "3.10"
+      PYTHON_SERIES: "3.14"
 
   - name: windows_310
-    vmImage: windows-2022
+    vmImage: windows-latest
     vars:
-      PYTHON_SERIES: "3.10"
+      PYTHON_SERIES: "3.14"
 
 jobs:
 - ${{ each build in parameters.builds }}:

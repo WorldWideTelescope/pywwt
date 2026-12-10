@@ -79,23 +79,30 @@ steps:
   - bash: |
       set -euo pipefail
 
-      if [[ $AGENT_OS == Darwin ]] ; then
-        os_tag=MacOSX-x86_64
-      elif [[ $AGENT_OS == Windows_NT ]] ; then
-        os_tag=Windows-x86_64
+      if [[ $AGENT_OS == Windows_NT ]] ; then
+        curl -fsSL https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-Windows-x86_64.exe >miniforge.exe
+        start /wait "" miniforge.exe /InstallationType=JustMe /RegisterPython=0 /S /D=$HOME\Miniforge3
+        cat >activate-conda.sh <<EOF
+      eval "\$($HOME/Miniforge3/Scripts/conda shell.bash hook)"
+      conda activate
+        EOF
       else
-        os_tag=Linux-x86_64
-      fi
+        if [[ $AGENT_OS == Darwin ]] ; then
+          os_tag=MacOSX-x86_64
+        else
+          os_tag=Linux-x86_64
+        fi
 
-      CONDA="$(mktemp -d)"
-      curl -fsSL https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-${os_tag}.sh >miniforge.sh
-      bash miniforge.sh -f -b -p "$CONDA"
-      rm -f miniforge.sh
+        CONDA="$(mktemp -d)"
+        curl -fsSL https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-${os_tag}.sh >miniforge.sh
+        bash miniforge.sh -f -b -p "$CONDA"
+        rm -f miniforge.sh
 
-      cat >activate-conda.sh <<EOF
+        cat >activate-conda.sh <<EOF
       eval "\$($CONDA/bin/conda shell.bash hook)"
       conda activate
-      EOF
+        EOF
+      fi
     displayName: Set up Conda activation
 
   - bash: |
