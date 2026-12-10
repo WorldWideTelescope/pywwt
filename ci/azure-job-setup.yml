@@ -111,7 +111,7 @@ steps:
 
       & "$conda\Scripts\conda.exe" init
 
-      Set-Content -Path "activate-conda.sh" -Value "conda activate"
+      Set-Content -Path "activate-conda.sh" -Value "conda init", "conda activate"
     condition: and(succeeded(), eq(variables['Agent.OS'], 'Windows_NT'))
     displayName: Set up Conda activation (Windows)
 
