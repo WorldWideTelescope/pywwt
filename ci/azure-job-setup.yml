@@ -97,7 +97,7 @@ steps:
     condition: and(succeeded(), not(eq(variables['Agent.OS'], 'Windows_NT')))
     displayName: Set up Conda activation (non-Windows)
 
-  - powershell: |
+  - pwsh: |
       $url = "https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-Windows-x86_64.exe"
       $target = "$env:TEMP\Miniforge3-Windows-x86_64.exe"
       $conda = "$env:USERPROFILE\Miniforge3"
@@ -109,7 +109,7 @@ steps:
       Write-Host "##vso[task.prependpath]$conda\condabin"
       Write-Host "##vso[task.prependpath]$conda\Scripts"
 
-      "$conda\Scripts\conda.exe" init
+      & "$conda\Scripts\conda.exe" init
 
       Set-Content -Path "activate-conda.sh" -Value "conda activate"
     condition: and(succeeded(), eq(variables['Agent.OS'], 'Windows_NT'))
