@@ -80,21 +80,20 @@ steps:
       set -euo pipefail
 
       if [[ $AGENT_OS == Darwin ]] ; then
-        # As of macos-14, these no longer have Anaconda built in.
-        CONDA="$TMPDIR/conda"
-        curl -fsSL https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-MacOSX-x86_64.sh >miniforge.sh
-        bash miniforge.sh -f -b -p "$CONDA"
-        rm -f miniforge.sh
-        condabin="$CONDA/bin"
+        os_tag=MacOSX-x86_64
       elif [[ $AGENT_OS == Windows_NT ]] ; then
-        CONDA=$(echo "$CONDA" | sed -e 's|\\|\/|g' -e 's|^\([A-Za-z]\)\:/\(.*\)|/\L\1\E/\2|')
-        condabin="$CONDA/Scripts"
+        os_tag=Windows-x86_64
       else
-        condabin="$CONDA/bin"
+        os_tag=Linux-x86_64
       fi
 
+      CONDA="$TMPDIR/conda"
+      curl -fsSL https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-${os_tag}.sh >miniforge.sh
+      bash miniforge.sh -f -b -p "$CONDA"
+      rm -f miniforge.sh
+
       cat >activate-conda.sh <<EOF
-      eval "\$($condabin/conda shell.bash hook)"
+      eval "\$($CONDA/bin/conda shell.bash hook)"
       conda activate
       EOF
     displayName: Set up Conda activation
