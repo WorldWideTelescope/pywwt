@@ -79,7 +79,10 @@ intersphinx_mapping = {
 numpydoc_show_class_members = False
 
 nitpicky = True
-nitpick_ignore = [("py:class", "ipywidgets.widgets.domwidget.DOMWidget")]
+nitpick_ignore = [
+    ("py:class", "ipywidgets.widgets.domwidget.DOMWidget"), 
+    ("py:class", "t.Any"),
+]
 
 default_role = "obj"
 
