@@ -109,9 +109,9 @@ steps:
       Write-Host "##vso[task.prependpath]$conda\condabin"
       Write-Host "##vso[task.prependpath]$conda\Scripts"
 
-      & "$conda\Scripts\conda.exe" init
+      & "$conda\Scripts\conda.exe" init bash
 
-      Set-Content -Path "activate-conda.sh" -Value "conda init", "conda activate"
+      Set-Content -Path "activate-conda.sh" -Value "conda activate"
     condition: and(succeeded(), eq(variables['Agent.OS'], 'Windows_NT'))
     displayName: Set up Conda activation (Windows)
 
