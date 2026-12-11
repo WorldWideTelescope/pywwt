@@ -434,13 +434,11 @@ def _maybe_perpetrate_mega_kernel_hack():
 def _maybe_perpetrate_mega_kernel_hack_inner():
     import asyncio
     import inspect
+    from functools import partial
+
     import ipykernel.kernelbase
 
     kernel = ipykernel.kernelbase.Kernel.instance()
-    orig_schedule_dispatch = kernel.schedule_dispatch
-
-    if getattr(kernel, "_pywwt_mega_hack_installed", False):
-        return
 
     # If asyncio doesn't think that there's a running event loop, we don't seem
     # to be running as a client of a full-on Jupyter server. In which case, play
@@ -451,7 +449,23 @@ def _maybe_perpetrate_mega_kernel_hack_inner():
     except RuntimeError:
         return
 
-    # OK, it looks like we should try to do this ...
+    recv_stream = reply_stream = kernel.shell_stream
+    if getattr(kernel, "shell_channel_thread", None) is not None:
+        # ipykernel 7 routes requests to the executing shell thread before
+        # dispatch. Replies travel back through a separate socket.
+        manager = kernel.shell_channel_thread.manager
+        subshell = kernel.get_parent("shell").get("subshell_id")
+        recv_stream = manager.get_shell_channel_to_subshell_pair(subshell).to_stream
+        reply_stream = manager.get_subshell_to_shell_channel_socket(subshell)
+
+    if getattr(recv_stream, "_pywwt_mega_hack_installed", False):
+        return
+
+    if ipykernel.version_info[0] < 7:
+        dispatch_normal = partial(kernel.schedule_dispatch, kernel.dispatch_shell)
+    else:
+        # Preserve the kernel's own callback, including its execution context.
+        dispatch_normal = recv_stream._recv_callback
 
     async def dispatch_one_expedited_shell_message(idents, msg):
         """
@@ -481,7 +495,7 @@ def _maybe_perpetrate_mega_kernel_hack_inner():
             kernel.log.debug("expedited (pywwt) %s: %s", msg_type, msg)
 
             try:
-                result = handler(kernel.shell_stream, idents, msg)
+                result = handler(reply_stream, idents, msg)
                 if inspect.isawaitable(result):
                     kernel.log.error(
                         "Expedited message (pywwt) produce an awaitable result"
@@ -491,35 +505,24 @@ def _maybe_perpetrate_mega_kernel_hack_inner():
                     "Exception in expedited message handler (pywwt):", exc_info=True
                 )
 
-    def pywwt_schedule_shell_dispatch_with_expedite(*args):
-        """
-        A replacement of `kernel.schedule_dispatch` for shell messages.
-
-        This peeks inside the message and triggers expedited processing if
-        called for. If there are any issues, we fall back to regular processing.
-
-        """
-        expedited_it = False
-
+    def pywwt_schedule_shell_dispatch_with_expedite(frames):
+        # Peek without deserializing: the session checks signatures and replay
+        # history when the selected handler deserializes the message.
         try:
-            (msg,) = args
-            idents, msg = kernel.session.feed_identities(msg, copy=False)
-            # We can't deserialize() here: each message can only be deserialized once
-            # due to the replay prevention framework.
-            peek_content = kernel.session.unpack(msg[4].bytes)
-            expedite_flag = (
-                peek_content.get("data", {}).get("content", {}).get("_pywwtExpedite")
-            )
+            idents, msg = kernel.session.feed_identities(frames, copy=False)
+            header = kernel.session.unpack(msg[1].bytes)
+            if header["msg_type"] in ("comm_msg", "wwtkdr_resource_request"):
+                content = kernel.session.unpack(msg[4].bytes)
+                if content.get("data", {}).get("content", {}).get("_pywwtExpedite"):
+                    recv_stream.io_loop.add_callback(
+                        dispatch_one_expedited_shell_message, idents, msg
+                    )
+                    return
+        except (ValueError, KeyError, IndexError, AttributeError, TypeError):
+            # Includes ipykernel's internal single-frame control messages.
+            pass
+        return dispatch_normal(frames)
 
-            if expedite_flag:
-                kernel.io_loop.add_callback(
-                    dispatch_one_expedited_shell_message, idents, msg
-                )
-                expedited_it = True
-        finally:
-            if not expedited_it:
-                orig_schedule_dispatch(kernel.dispatch_shell, *args)
-
-    kernel.shell_stream.on_recv(pywwt_schedule_shell_dispatch_with_expedite, copy=False)
-    kernel._pywwt_mega_hack_installed = True
+    recv_stream.on_recv(pywwt_schedule_shell_dispatch_with_expedite, copy=False)
+    recv_stream._pywwt_mega_hack_installed = True
     logger.debug("installed Jupyter kernel message expedite hack")

@@ -21,6 +21,7 @@ from collections import OrderedDict
 
 import numpy as np
 from astropy.io import fits
+from matplotlib import colormaps
 from matplotlib.pyplot import cm
 from matplotlib.colors import Colormap
 from astropy import units as u
@@ -1052,7 +1053,7 @@ class TableLayer(HasTraits):
     @validate("cmap")
     def _check_cmap(self, proposal):
         if isinstance(proposal["value"], str):
-            return cm.get_cmap(proposal["value"])
+            return colormaps[proposal["value"]]
         elif not isinstance(proposal["value"], Colormap):
             raise TypeError("cmap should be set to a Matplotlib colormap")
         else:
@@ -1680,7 +1681,7 @@ class ImageLayer(HasTraits):
                     + "/".join(VALID_COLORMAPS)
                     + " (got {0})".format(proposal["value"])
                 )
-            return cm.get_cmap(proposal["value"])
+            return colormaps[proposal["value"]]
         elif not isinstance(proposal["value"], Colormap):
             raise TypeError("cmap should be set to a Matplotlib colormap")
         else:

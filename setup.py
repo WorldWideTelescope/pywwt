@@ -135,6 +135,7 @@ setup_args = dict(
             "sphinx>=1.6",
             "sphinx-automodapi",
             "numpydoc",
+            "matplotlib",
             "jupyter_sphinx",
         ],
         "qt": [
