@@ -5,30 +5,25 @@ parameters:
   type: object
   default:
 
-  ## - name: linux_38
-  ##   vmImage: ubuntu-24.04
-  ##   vars:
-  ##     PYTHON_SERIES: "3.8"
-
-  - name: linux_39
-    vmImage: ubuntu-24.04
-    vars:
-      PYTHON_SERIES: "3.9"
-
   - name: linux_310
-    vmImage: ubuntu-24.04
+    vmImage: ubuntu-latest
     vars:
       PYTHON_SERIES: "3.10"
 
-  - name: macos_310
-    vmImage: macos-14
+  - name: linux_314
+    vmImage: ubuntu-latest
     vars:
-      PYTHON_SERIES: "3.10"
+      PYTHON_SERIES: "3.14"
 
-  - name: windows_310
-    vmImage: windows-2022
+  - name: macos_314
+    vmImage: macos-latest
     vars:
-      PYTHON_SERIES: "3.10"
+      PYTHON_SERIES: "3.14"
+
+  - name: windows_314
+    vmImage: windows-latest
+    vars:
+      PYTHON_SERIES: "3.14"
 
 jobs:
 - ${{ each build in parameters.builds }}:
@@ -161,7 +156,7 @@ jobs:
 
 - job: coverage
   pool:
-    vmImage: ubuntu-24.04
+    vmImage: ubuntu-latest
   steps:
   - template: azure-job-setup.yml
     parameters:
@@ -171,7 +166,7 @@ jobs:
       set -euo pipefail
       source activate-conda.sh
       set -x
-      \conda create -y -n build setuptools matplotlib pip pyopengl 'pyqt>=5.12' pyqtwebengine python=3.9 qtpy scipy shapely
+      \conda create -y -n build setuptools matplotlib pip pyopengl 'pyqt>=5.12' pyqtwebengine python=3.14 qtpy scipy shapely
       conda activate build
       pip install $BASH_WORKSPACE/sdist/*.tar.gz
     displayName: Install from sdist
@@ -208,7 +203,7 @@ jobs:
 
 - job: docs
   pool:
-    vmImage: ubuntu-24.04
+    vmImage: ubuntu-latest
   steps:
   - template: azure-job-setup.yml
     parameters:
@@ -232,7 +227,7 @@ jobs:
         pyopengl \
         'pyqt>=5.12' \
         pyqtwebengine \
-        python=3.9 \
+        python=3.14 \
         qtpy \
         scipy \
         setuptools \
@@ -257,7 +252,7 @@ jobs:
 
 - job: codestyle
   pool:
-    vmImage: ubuntu-24.04
+    vmImage: ubuntu-latest
   steps:
   - template: azure-job-setup.yml
     parameters:
@@ -267,7 +262,7 @@ jobs:
       set -euo pipefail
       source activate-conda.sh
       set -x
-      \conda create -y -n build setuptools pip python=3.9
+      \conda create -y -n build setuptools pip python=3.14
       conda activate build
       pip install $BASH_WORKSPACE/sdist/*.tar.gz
     displayName: Install from sdist

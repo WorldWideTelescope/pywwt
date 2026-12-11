@@ -1,3 +1,16 @@
+# pypa:pywwt 0.26.2 (2026-12-11)
+
+- Fix image display on newer versions of Jupyter(Lab), specifically using
+  ipykernel 7.x (@ernestprovo23, #395). This required revision of some
+  gnarly internal code that hacks the message handling code in the Jupyter
+  kernel to expedite handling of requests for image tiles — big thanks to
+  @ernestprovo23 for solving this!
+
+The DOI of this release is [10.5281/zenodo.25075642][vdoi]
+
+[vdoi]: https://doi.org/10.5281/zenodo.25075642
+
+
 # pypa:pywwt 0.26.1 (2026-10-30)
 
 - Fix a bug with the `surveys_url` parameter which caused the survey URL to not
