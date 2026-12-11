@@ -1,5 +1,18 @@
 # rc: micro bump
 
+- Fix image display on newer versions of Jupyter(Lab), specifically using
+  ipykernel 7.x (@ernestprovo23, #395). This required revision of some
+  gnarly internal code that hacks the message handling code in the Jupyter
+  kernel to expedite handling of requests for image tiles — big thanks to
+  @ernestprovo23 for solving this!
+
+The DOI of this release is [xx.xxxx/dev-build.pypa:pywwt.version][vdoi]
+
+[vdoi]: https://doi.org/xx.xxxx/dev-build.pypa:pywwt.version
+
+
+# pypa:pywwt 0.26.1 (2026-10-30)
+
 - Fix a bug with the `surveys_url` parameter which caused the survey URL to not
   get loaded (#393, @Carifio24).
 - Add `ipykernel` as an explicit dependency, as it's no longer picked up
@@ -8,9 +21,9 @@
   compatibility (#386, @Carifio24).
 - Various build system and CI/CD improvements (#391, #394, @Carifio24).
 
-The DOI of this release is [xx.xxxx/dev-build.pypa:pywwt.version][vdoi]
+The DOI of this release is [10.5281/zenodo.23819240][vdoi]
 
-[vdoi]: https://doi.org/xx.xxxx/dev-build.pypa:pywwt.version
+[vdoi]: https://doi.org/10.5281/zenodo.23819240
 
 
 # pypa:pywwt 0.26.0 (2025-04-21)
